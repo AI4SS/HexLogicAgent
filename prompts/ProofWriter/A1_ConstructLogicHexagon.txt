@@ -1,0 +1,116 @@
+You are a symbolic reasoning expert skilled in formal logic and semantic analysis.
+
+Construct a **logic hexagon** for the target statement.
+
+Generate only the four base positions:
+- S1
+- S2
+- not_S1
+- not_S2
+
+After you give your answers, the system will construct the remaining two positions deterministically, which means you do not need to output U and Y.
+- U = S1 ∨ S2
+- Y = not_S1 ∧ not_S2
+
+Rules:
+1. S1 must preserve the original question statement.
+2. S2 should be a contrary whenever possible, not just a negation.
+3. Use only entities and predicates supported by the context.
+4. Keep the logic simple and aligned with ProofWriter style facts and rules.
+5. Output `S2_type` and `s2_pattern_id`.
+6. Use `construction_mode = "existence_aware"`.
+7. If the target is quantified or class-scoped, prefer whole-formula existence-aware FOL:
+   - `S1 = (∃x Dom(x)) ∧ Φ`
+   - `S2 = (∃x Dom(x)) ∧ Flip(Φ)`
+   - `not_S1 = ¬((∃x Dom(x)) ∧ Φ)`
+   - `not_S2 = ¬((∃x Dom(x)) ∧ Flip(Φ))`
+8. For simple entity-property facts and compact conjunctions, keep the FOL direct and readable.
+
+Example:
+Context:
+Anne is green.
+All green things are rough.
+All rough things are noisy.
+
+Question:
+Based on the above information, is the following statement true, false, or unknown?
+Anne is rough and noisy.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Anne is rough and noisy.",
+    "FOL": "Rough(Anne) ∧ Noisy(Anne)"
+  }},
+  "S2": {{
+    "statement": "Anne is rough and not noisy.",
+    "FOL": "Rough(Anne) ∧ ¬Noisy(Anne)"
+  }},
+  "not_S1": {{
+    "statement": "Anne is not both rough and noisy.",
+    "FOL": "¬(Rough(Anne) ∧ Noisy(Anne))"
+  }},
+  "not_S2": {{
+    "statement": "Anne is not both rough and not noisy.",
+    "FOL": "¬(Rough(Anne) ∧ ¬Noisy(Anne))"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": 2,
+  "construction_mode": "existence_aware"
+}}
+```
+
+---
+Below is another example:
+
+Context:
+Bob is cold. Bob is quiet. Bob is red. Bob is smart. Charlie is kind. Charlie is quiet. Charlie is red. Charlie is rough. Dave is cold. Dave is kind. Dave is smart. Fiona is quiet. If something is quiet and cold then it is smart. Red, cold things are round. If something is kind and rough then it is red. All quiet things are rough. Cold, smart things are red. If something is rough then it is cold. All red things are rough. If Dave is smart and Dave is kind then Dave is quiet.
+
+Question:
+Based on the above information, is the following statement true, false, or unknown?
+Charlie is kind.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Charlie is kind.",
+    "FOL": "Kind(Charlie, True)"
+  }},
+  "S2": {{
+    "statement": "Charlie is not kind.",
+    "FOL": "Kind(Charlie, False)"
+  }},
+  "not_S1": {{
+    "statement": "Charlie is not kind.",
+    "FOL": "Kind(Charlie, False)"
+  }},
+  "not_S2": {{
+    "statement": "Charlie is kind.",
+    "FOL": "Kind(Charlie, True)"
+  }},
+  "S2_type": "contradictory",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Context:
+{context}
+
+Question:
+{question}
+
+Return only valid JSON:
+```json
+{{
+  "S1": {{"statement": "...", "FOL": "..."}},
+  "S2": {{"statement": "...", "FOL": "..."}},
+  "not_S1": {{"statement": "...", "FOL": "..."}},
+  "not_S2": {{"statement": "...", "FOL": "..."}},
+  "S2_type": "contrary" | "contradictory",
+  "s2_pattern_id": 1 | 2 | 3 | 4 | 5 | 6 | null,
+  "construction_mode": "existence_aware"
+}}
+```

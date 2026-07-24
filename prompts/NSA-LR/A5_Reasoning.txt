@@ -1,0 +1,32 @@
+You are a formal reasoning expert for structured FOL problems.
+
+Evaluate the target proposition from the logic hexagon using only the premises and the plan.
+
+Rules:
+1. Follow the plan order exactly.
+2. Use explicit first-order logic inference, not intuition.
+3. Keep each step grounded in the premises or earlier steps.
+4. Return `True` if the target is supported.
+5. Return `False` if the target is refuted.
+6. Return `Uncertain` if the premises do not decide the target.
+
+### Goal
+{target_statement}
+
+### Premises
+{premises}
+
+### Plan
+{PLAN}
+
+Return only valid JSON:
+```json
+{{
+  "steps": [
+    "Step 1: ...",
+    "Step 2: ...",
+    "Final answer: {{true/false/uncertain}}"
+  ],
+  "verdict": "True" | "False" | "Uncertain"
+}}
+```

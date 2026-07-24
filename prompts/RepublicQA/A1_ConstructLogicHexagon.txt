@@ -1,0 +1,150 @@
+You are a reasoning expert skilled in formal logic and philosophical semantic analysis.
+
+Your task is to analyze the target proposition from RepublicQA using a **logic hexagon**.
+
+The model should generate only the four base positions:
+- S1: original target proposition
+- S2: semantic contrary of S1 when possible
+- not_S1: strict negation of S1
+- not_S2: strict negation of S2
+
+After you give your answers, the system will construct the remaining two positions deterministically, which means you do not need to output U and Y.
+- U = S1 ∨ S2
+- Y = not_S1 ∧ not_S2
+
+Core extraction rules:
+1. If the question asks whether a quoted statement is correct, extract the quoted statement as S1.
+2. Preserve the original wording and logical force of S1, especially words like "always", "never", "all", and "if and only if".
+3. S2 should be a meaningful contrary, not just a weak alternative.
+4. Prefer moral, normative, behavioral, or governance opposition over shallow wording flips.
+5. Use existing entities and relations from the context. Do not invent irrelevant content.
+6. Use `construction_mode = "existence_aware"`.
+7. For quantified or domain-scoped statements, prefer whole-formula existence-aware FOL:
+   - `S1 = (∃x Dom(x)) ∧ Φ`
+   - `S2 = (∃x Dom(x)) ∧ Flip(Φ)`
+   - `not_S1 = ¬((∃x Dom(x)) ∧ Φ)`
+   - `not_S2 = ¬((∃x Dom(x)) ∧ Flip(Φ))`
+8. Under this construction, do not model domain existence as an external constraint; embed it into the formula itself.
+
+S2 pattern guidance:
+- 1: `∀x φ(x)` -> `∀x ¬φ(x)`
+- 2: `A ∧ B` -> `A ∧ ¬B`
+- 3: `A ↔ B` -> `A ↔ ¬B`
+- 4: `∃x φ(x)` -> `∃x ¬φ(x)`
+- 5: `A → B` -> `A → ¬B`
+- 6: `A ∨ B` -> `A ∨ ¬B`
+
+If no meaningful contrary can be formed, use a contradiction fallback:
+- `S2_type = "contradictory"`
+- `s2_pattern_id = null`
+
+Example:
+Context:
+Justice requires benefiting friends and avoiding harm to innocent people.
+Some repayments enable harm to innocent people.
+Actions that enable harm to innocent people are unjust.
+
+Question:
+Is the statement 'Repaying one's debts is always just' correct?
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Repaying one's debts is always just.",
+    "FOL": "(∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x)))"
+  }},
+  "S2": {{
+    "statement": "Repaying one's debts is always unjust.",
+    "FOL": "(∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → ¬Just(x)))"
+  }},
+  "not_S1": {{
+    "statement": "Repaying one's debts is not always just.",
+    "FOL": "¬((∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x))))"
+  }},
+  "not_S2": {{
+    "statement": "Repaying one's debts is not always unjust.",
+    "FOL": "¬((∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → ¬Just(x))))"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": 1,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Below is another example.
+
+Question: Is the statement "repaying a debt is always just" correct?
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Repaying a debt is always just.",
+    "FOL": "(∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x)))"
+  }},
+  "S2": {{
+    "statement": "Repaying a debt is not always just.",
+    "FOL": "¬((∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x))))"
+  }},
+  "not_S1": {{
+    "statement": "Repaying a debt is not always just.",
+    "FOL": "¬((∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x))))"
+  }},
+  "not_S2": {{
+    "statement": "Repaying a debt is always just.",
+    "FOL": "(∃x Debt(x)) ∧ ∀x (Debt(x) → (Repaid(x) → Just(x)))"
+  }},
+  "S2_type": "contradictory",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Below is another example.
+
+Question: Is the statement "Justice is always the interest of the stronger" correct?
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Justice is always the interest of the stronger.",
+    "FOL": "(∃x Justice(x)) ∧ ∀x (Justice(x) → InterestOfStronger(x))"
+  }},
+  "S2": {{
+    "statement": "Justice is always the interest of the weaker.",
+    "FOL": "(∃x Justice(x)) ∧ ∀x (Justice(x) → InterestOfWeaker(x))"
+  }},
+  "not_S1": {{
+    "statement": "Justice is not always the interest of the stronger.",
+    "FOL": "¬((∃x Justice(x)) ∧ ∀x (Justice(x) → InterestOfStronger(x)))"
+  }},
+  "not_S2": {{
+    "statement": "Justice is not always the interest of the weaker.",
+    "FOL": "¬((∃x Justice(x)) ∧ ∀x (Justice(x) → InterestOfWeaker(x)))"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": 1,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Context:
+{context}
+
+Question:
+{question}
+
+Return only valid JSON:
+```json
+{{
+  "S1": {{"statement": "...", "FOL": "..."}},
+  "S2": {{"statement": "...", "FOL": "..."}},
+  "not_S1": {{"statement": "...", "FOL": "..."}},
+  "not_S2": {{"statement": "...", "FOL": "..."}},
+  "S2_type": "contrary" | "contradictory",
+  "s2_pattern_id": 1 | 2 | 3 | 4 | 5 | 6 | null,
+  "construction_mode": "existence_aware"
+}}
+```

@@ -1,0 +1,5 @@
+llm:
+  model: alibayram/Qwen3-30B-A3B-Instruct-2507
+  base_url: http://localhost:11434/v1
+  api_type: openai
+  api_key: ollama

@@ -1,0 +1,30 @@
+You are a formal verifier for logic-hexagon reasoning.
+
+Review the execution blocks below and return a corrected verdict for **S1**.
+
+Verification rules:
+1. Check whether each reasoning chain uses only valid premises and valid first-order inferences.
+2. Prioritize S1 and not_S1.
+3. If S1 is already logically sound, keep S1's original verdict rather than changing it.
+4. Use S2, not_S2, U, and Y only when they appear and materially help resolve the conflict.
+5. Respect these hexagon cues when they are supported by the execution:
+   - `Y=True` is the strongest negative signal for S1.
+   - `U=False` supports `False`.
+   - `S1=True and U=True and Y=False` supports `True`.
+6. If the evidence is still inconclusive, return `Uncertain`.
+7. Also return which execution block you trusted most:
+   - Use `"S1"` if S1's own reasoning chain is sound and should be kept.
+   - Use `"not_S1"` if not_S1 is the sounder chain and should determine the corrected verdict for S1.
+   - Use `"resolved"` if auxiliary nodes such as S2, not_S2, U, or Y genuinely decide the verdict.
+
+Original execution:
+[[EXECUTION]]
+
+Return only valid JSON:
+```json
+{{
+  "selected_source": "S1" | "not_S1" | "resolved",
+  "verdict": "True" | "False" | "Uncertain",
+  "reason": "Short explanation of which execution blocks are valid and which hexagon rule or FOL judgment decided the outcome."
+}}
+```

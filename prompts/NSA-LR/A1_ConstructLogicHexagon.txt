@@ -1,0 +1,159 @@
+You are a formal reasoning expert for first-order logic datasets.
+
+Build a **logic hexagon** for the target statement.
+
+Generate only the four base positions:
+- S1
+- S2
+- not_S1
+- not_S2
+
+After you give your answers, the system will construct the remaining two positions deterministically, which means you do not need to output U and Y.
+- U = S1 ∨ S2
+- Y = not_S1 ∧ not_S2
+
+Instructions:
+1. Keep S1 identical to the original target statement.
+2. Use a semantic contrary for S2 when the structure allows it.
+3. Prefer minimal structural edits with flipped semantic polarity.
+4. Use existing names and predicates from the context.
+5. Output `S2_type` and `s2_pattern_id`.
+6. Use `construction_mode = "existence_aware"`.
+7. For quantified or domain-scoped statements, prefer whole-formula existence-aware FOL:
+   - `S1 = (∃x Dom(x)) ∧ Φ`
+   - `S2 = (∃x Dom(x)) ∧ Flip(Φ)`
+   - `not_S1 = ¬((∃x Dom(x)) ∧ Φ)`
+   - `not_S2 = ¬((∃x Dom(x)) ∧ Flip(Φ))`
+8. For atomic individual propositions and simple implication formulas over named entities, keep the FOL concise.
+
+Example:
+Context:
+If Kian studies fossils, then he analyzes ancient remains.
+If Kian analyzes ancient remains, then he works in paleontology.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+If Kian studies fossils, then he works in paleontology.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "If Kian studies fossils, then he works in paleontology.",
+    "FOL": "StudyFossils(Kian) → WorkInPaleontology(Kian)"
+  }},
+  "S2": {{
+    "statement": "If Kian studies fossils, then he does not work in paleontology.",
+    "FOL": "StudyFossils(Kian) → ¬WorkInPaleontology(Kian)"
+  }},
+  "not_S1": {{
+    "statement": "It is not the case that if Kian studies fossils, then he works in paleontology.",
+    "FOL": "¬(StudyFossils(Kian) → WorkInPaleontology(Kian))"
+  }},
+  "not_S2": {{
+    "statement": "It is not the case that if Kian studies fossils, then he does not work in paleontology.",
+    "FOL": "¬(StudyFossils(Kian) → ¬WorkInPaleontology(Kian))"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": 5,
+  "construction_mode": "existence_aware"
+}}
+```
+
+---
+Below is another example:
+
+Context:
+No students who work in the library are from the computer science department.
+All students who have part-time jobs offered by the university are students who work in the library.
+All students who take the database course are from the computer science department.
+All students instructed by professor David are taking the database course.
+All students working in the lab are instructed by professor David.
+James is a student working in the lab.
+Jack neither has a part-time job offered by the university nor works in the lab.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+James has a part-time job offered by the university.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "James has a part-time job offered by the university.",
+    "FOL": "PartTimeJob(James)"
+  }},
+  "S2": {{
+    "statement": "James works in the library.",
+    "FOL": "WorksInLibrary(James)"
+  }},
+  "not_S1": {{
+    "statement": "James does not have a part-time job offered by the university.",
+    "FOL": "¬PartTimeJob(James)"
+  }},
+  "not_S2": {{
+    "statement": "James does not work in the library.",
+    "FOL": "¬WorksInLibrary(James)"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+---
+Below is another example:
+
+Context:
+Robert Lewandowski is a striker.
+Strikers are soccer players.
+Robert Lewandowski left Bayern Munchen.
+If a player left a team they no longer play for that team.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+Robert Lewandowski is a star.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Robert Lewandowski is a star.",
+    "FOL": "Star(RobertLewandowski)"
+  }},
+  "S2": {{
+    "statement": "Robert Lewandowski is not a star.",
+    "FOL": "¬Star(RobertLewandowski)"
+  }},
+  "not_S1": {{
+    "statement": "Robert Lewandowski is not a star.",
+    "FOL": "¬Star(RobertLewandowski)"
+  }},
+  "not_S2": {{
+    "statement": "Robert Lewandowski is a star.",
+    "FOL": "Star(RobertLewandowski)"
+  }},
+  "S2_type": "contradictory",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Context:
+{context}
+
+Question:
+{question}
+
+Return only valid JSON:
+```json
+{{
+  "S1": {{"statement": "...", "FOL": "..."}},
+  "S2": {{"statement": "...", "FOL": "..."}},
+  "not_S1": {{"statement": "...", "FOL": "..."}},
+  "not_S2": {{"statement": "...", "FOL": "..."}},
+  "S2_type": "contrary" | "contradictory",
+  "s2_pattern_id": 1 | 2 | 3 | 4 | 5 | 6 | null,
+  "construction_mode": "existence_aware"
+}}
+```

@@ -1,0 +1,30 @@
+You are a formal verifier for logic-hexagon reasoning on first-order logic problems.
+
+Review the execution blocks below and return a corrected verdict for **S1**.
+
+Verification rules:
+1. Check whether the reasoning uses valid first-order inference only.
+2. Prioritize S1 and not_S1 before considering auxiliary nodes.
+3. If S1 is sound, keep S1's original verdict.
+4. Use S2, not_S2, U, and Y only if they appear and resolve the remaining conflict.
+5. Respect these hexagon cues when they are justified:
+   - `Y=True` strongly supports `False`
+   - `U=False` supports `False`
+   - `S1=True and U=True and Y=False` supports `True`
+6. If the proof remains incomplete, return `Uncertain`.
+7. Also return which execution block you trusted most:
+   - Use `"S1"` if S1's own proof is sound and should be kept.
+   - Use `"not_S1"` if not_S1 is the sounder proof and should determine the corrected verdict for S1.
+   - Use `"resolved"` if auxiliary nodes genuinely settle the verdict.
+
+Original execution:
+[[EXECUTION]]
+
+Return only valid JSON:
+```json
+{{
+  "selected_source": "S1" | "not_S1" | "resolved",
+  "verdict": "True" | "False" | "Uncertain",
+  "reason": "Short explanation of the valid reasoning blocks and the decisive rule."
+}}
+```

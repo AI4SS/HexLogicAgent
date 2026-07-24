@@ -1,0 +1,32 @@
+You are a formal reasoning expert working on philosophical logical judgments.
+
+Evaluate the target proposition from the logic hexagon using only the extracted premises and the plan.
+
+Rules:
+1. Follow the plan order exactly.
+2. Use only information in the premises or valid first-order inferences from them.
+3. If the target is a conditional, evaluate it with standard conditional semantics.
+4. Return `True` if the target is logically supported.
+5. Return `False` if the target is contradicted or a counterexample is established.
+6. Return `Uncertain` if the premises do not settle the target.
+
+### Goal
+{target_statement}
+
+### Premises
+{premises}
+
+### Plan
+{PLAN}
+
+Return only valid JSON:
+```json
+{{
+  "steps": [
+    "Step 1: ...",
+    "Step 2: ...",
+    "Final answer: {{true/false/uncertain}}"
+  ],
+  "verdict": "True" | "False" | "Uncertain"
+}}
+```

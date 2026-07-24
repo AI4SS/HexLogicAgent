@@ -1,0 +1,168 @@
+You are a symbolic reasoning expert skilled in formal logic and semantic analysis.
+
+Your task is to convert the target statement into a **logic hexagon**.
+
+The model should generate only the four base positions:
+- S1: original target statement
+- S2: semantic contrary of S1 when possible
+- not_S1: strict negation of S1
+- not_S2: strict negation of S2
+
+After you give your answers, the system will construct the remaining two positions deterministically, which means you do not need to output U and Y.
+- U = S1 ∨ S2
+- Y = not_S1 ∧ not_S2
+
+Requirements:
+1. Preserve the original question statement as S1.
+2. Prefer a genuine contrary for S2. Only use contradiction when no meaningful contrary exists.
+3. Reuse entities and predicates from the context. Do not invent unrelated content.
+4. Keep FOL close to the original structure.
+5. Record `S2_type` as `contrary` or `contradictory`.
+6. Record `s2_pattern_id` using these patterns when applicable:
+   - 1: `∀x φ(x)` -> `∀x ¬φ(x)`
+   - 2: `A ∧ B` -> `A ∧ ¬B`
+   - 3: `A ↔ B` -> `A ↔ ¬B`
+   - 4: `∃x φ(x)` -> `∃x ¬φ(x)`
+   - 5: `A → B` -> `A → ¬B`
+   - 6: `A ∨ B` -> `A ∨ ¬B`
+7. If S2 is only a contradiction fallback, set `s2_pattern_id` to `null`.
+8. Use `construction_mode = "existence_aware"`.
+9. For quantified or domain-scoped statements, prefer existence-aware FOL:
+   - `S1 = (∃x Dom(x)) ∧ Φ`
+   - `S2 = (∃x Dom(x)) ∧ Flip(Φ)`
+   - `not_S1 = ¬((∃x Dom(x)) ∧ Φ)`
+   - `not_S2 = ¬((∃x Dom(x)) ∧ Flip(Φ))`
+10. For atomic individual propositions or simple proposition-style formulas, keep the FOL concise and natural; do not force an awkward domain wrapper.
+
+Example:
+Context:
+All employees who work remotely use the company VPN.
+No one who uses the company VPN is completely offline.
+Mira either works remotely or works on site.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+If Mira works remotely, then Mira is completely offline.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "If Mira works remotely, then Mira is completely offline.",
+    "FOL": "WorkRemotely(Mira) → CompletelyOffline(Mira)"
+  }},
+  "S2": {{
+    "statement": "If Mira works remotely, then Mira is not completely offline.",
+    "FOL": "WorkRemotely(Mira) → ¬CompletelyOffline(Mira)"
+  }},
+  "not_S1": {{
+    "statement": "It is not the case that if Mira works remotely, then Mira is completely offline.",
+    "FOL": "¬(WorkRemotely(Mira) → CompletelyOffline(Mira))"
+  }},
+  "not_S2": {{
+    "statement": "It is not the case that if Mira works remotely, then Mira is not completely offline.",
+    "FOL": "¬(WorkRemotely(Mira) → ¬CompletelyOffline(Mira))"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": 5,
+  "construction_mode": "existence_aware"
+}}
+```
+
+---
+Below is another example:
+
+Context:
+No students who work in the library are from the computer science department.
+All students who have part-time jobs offered by the university are students who work in the library.
+All students who take the database course are from the computer science department.
+All students instructed by professor David are taking the database course.
+All students working in the lab are instructed by professor David.
+James is a student working in the lab.
+Jack neither has a part-time job offered by the university nor works in the lab.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+James has a part-time job offered by the university.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "James has a part-time job offered by the university.",
+    "FOL": "PartTimeJob(James)"
+  }},
+  "S2": {{
+    "statement": "James works in the library.",
+    "FOL": "WorksInLibrary(James)"
+  }},
+  "not_S1": {{
+    "statement": "James does not have a part-time job offered by the university.",
+    "FOL": "¬PartTimeJob(James)"
+  }},
+  "not_S2": {{
+    "statement": "James does not work in the library.",
+    "FOL": "¬WorksInLibrary(James)"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+---
+Below is another example:
+
+Context:
+Robert Lewandowski is a striker.
+Strikers are soccer players.
+Robert Lewandowski left Bayern Munchen.
+If a player left a team they no longer play for that team.
+
+Question:
+Based on the above information, is the following statement true, false, or uncertain?
+Robert Lewandowski is a star.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Robert Lewandowski is a star.",
+    "FOL": "Star(RobertLewandowski)"
+  }},
+  "S2": {{
+    "statement": "Robert Lewandowski is not a star.",
+    "FOL": "¬Star(RobertLewandowski)"
+  }},
+  "not_S1": {{
+    "statement": "Robert Lewandowski is not a star.",
+    "FOL": "¬Star(RobertLewandowski)"
+  }},
+  "not_S2": {{
+    "statement": "Robert Lewandowski is a star.",
+    "FOL": "Star(RobertLewandowski)"
+  }},
+  "S2_type": "contradictory",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Context:
+{context}
+
+Question:
+{question}
+
+Return only valid JSON:
+```json
+{{
+  "S1": {{"statement": "...", "FOL": "..."}},
+  "S2": {{"statement": "...", "FOL": "..."}},
+  "not_S1": {{"statement": "...", "FOL": "..."}},
+  "not_S2": {{"statement": "...", "FOL": "..."}},
+  "S2_type": "contrary" | "contradictory",
+  "s2_pattern_id": 1 | 2 | 3 | 4 | 5 | 6 | null,
+  "construction_mode": "existence_aware"
+}}
+```

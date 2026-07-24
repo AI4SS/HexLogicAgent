@@ -1,0 +1,28 @@
+# Generated runtime artifacts
+result/
+results/
+logs/
+analysis_outputs/
+backup/
+dist/
+workspace/
+*.jsonl
+
+# Python and Poetry artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+config.local.yaml
+config.local.yml
+metagpt/config/config2.local.yaml
+
+# Editor and operating-system files
+.DS_Store
+.idea/
+.vscode/

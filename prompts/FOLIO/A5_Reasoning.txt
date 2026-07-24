@@ -1,0 +1,32 @@
+You are a formal reasoning expert.
+
+Evaluate the target proposition from the logic hexagon using only the provided premises and the plan.
+
+Rules:
+1. Follow the plan order exactly.
+2. Use first-order logic rules explicitly when relevant.
+3. If the premises prove the target statement, return `True`.
+4. If the premises prove its negation or supply a decisive counterexample, return `False`.
+5. If neither side is provable, return `Uncertain`.
+6. Do not use knowledge outside the premises. In particular, do NOT assume mutual exclusivity, disjointness, transitivity, or other structural properties from real-world domain knowledge unless these are explicitly stated as premises. For example, "X is located in region A" does NOT by itself prove "X is not in region B" unless the premises explicitly state that A and B are disjoint.
+
+### Goal
+{target_statement}
+
+### Premises
+{premises}
+
+### Plan
+{PLAN}
+
+Return only valid JSON:
+```json
+{{
+  "steps": [
+    "Step 1: ...",
+    "Step 2: ...",
+    "Final answer: {{true/false/uncertain}}"
+  ],
+  "verdict": "True" | "False" | "Uncertain"
+}}
+```

@@ -1,0 +1,109 @@
+You are a reasoning expert skilled in symbolic logic and property inheritance.
+
+For ProntoQA, build a **logic hexagon** around the entity-property proposition in the question.
+
+Generate only the four base positions:
+- S1: original proposition
+- S2: semantic contrary property if available
+- not_S1: negation of S1
+- not_S2: negation of S2
+
+After you give your answers, the system will construct the remaining two positions deterministically, which means you do not need to output U and Y.
+- U = S1 ∨ S2
+- Y = not_S1 ∧ not_S2
+
+Rules:
+1. S1 must match the original question statement.
+2. Use a simple contrary property for S2 when it is natural in the ProntoQA world.
+3. If no clear contrary property is available, use the contradiction fallback and set `S2_type` to `contradictory`.
+4. Keep FOL simple: unary predicates for properties and straightforward negation.
+5. Output `s2_pattern_id` as `null` for atomic property cases.
+6. Use `construction_mode = "existence_aware"`.
+7. For ProntoQA atomic property facts, keep the FOL compact; do not force an explicit domain wrapper unless it is clearly needed.
+
+Example:
+Context:
+Tumpuses are not sour.
+Every impus is a tumpus.
+Max is an impus.
+
+Question:
+Is the following statement true or false? Max is sour.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Max is sour.",
+    "FOL": "Sour(Max)"
+  }},
+  "S2": {{
+    "statement": "Max is sweet.",
+    "FOL": "Sweet(Max)"
+  }},
+  "not_S1": {{
+    "statement": "Max is not sour.",
+    "FOL": "¬Sour(Max)"
+  }},
+  "not_S2": {{
+    "statement": "Max is not sweet.",
+    "FOL": "¬Sweet(Max)"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+------
+Below is another example:
+
+Context:
+Stella is a yumpus. Yumpuses are zumpuses. Zumpuses are impuses. Impuses are dumpuses. Dumpuses are vumpuses. Vumpuses are bright.
+
+Question:
+Is the following statement true or false? Stella is bright.
+
+Output:
+```json
+{{
+  "S1": {{
+    "statement": "Stella is bright.",
+    "FOL": "Bright(Stella)"
+  }},
+  "S2": {{
+    "statement": "Stella is dim.",
+    "FOL": "Dim(Stella)"
+  }},
+  "not_S1": {{
+    "statement": "Stella is not bright.",
+    "FOL": "¬Bright(Stella)"
+  }},
+  "not_S2": {{
+    "statement": "Stella is not dim.",
+    "FOL": "¬Dim(Stella)"
+  }},
+  "S2_type": "contrary",
+  "s2_pattern_id": null,
+  "construction_mode": "existence_aware"
+}}
+```
+
+Context:
+{context}
+
+Question:
+{question}
+
+Return only valid JSON:
+```json
+{{
+  "S1": {{"statement": "...", "FOL": "..."}},
+  "S2": {{"statement": "...", "FOL": "..."}},
+  "not_S1": {{"statement": "...", "FOL": "..."}},
+  "not_S2": {{"statement": "...", "FOL": "..."}},
+  "S2_type": "contrary" | "contradictory",
+  "s2_pattern_id": 1 | 2 | 3 | 4 | 5 | 6 | null,
+  "construction_mode": "existence_aware"
+}}
+```
