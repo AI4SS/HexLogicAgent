@@ -26,3 +26,6 @@ metagpt/config/config2.local.yaml
 .DS_Store
 .idea/
 .vscode/
+
+# Local ad-hoc test entry point
+test.py
